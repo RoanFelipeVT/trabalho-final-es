@@ -576,5 +576,14 @@ public class RegrasBibliotecaTest {
         assertEquals(10000, regras.multaTotalCentavos(
                 TipoUsuario.ALUNO, new int[]{30, 30, 1}));
     }
+    @Test
+    void multaTotalAcimaDoTetoExecutaCondicao() {
+    int[] atrasos = {0, 40, 40};
+
+    assertEquals(
+        5000,
+        regras.multaTotalCentavos(TipoUsuario.ALUNO, atrasos)
+    );
+}
 
 }
