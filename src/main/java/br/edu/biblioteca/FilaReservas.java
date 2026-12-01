@@ -17,7 +17,8 @@ public class FilaReservas {
     private final List<String> fila = new ArrayList<>();
 
     public void reservar(String usuario, TipoUsuario tipo) {
-        throw new UnsupportedOperationException("não implementado");
+        // Por enquanto todos entram no fim da fila (ordem de chegada).
+        fila.add(usuario);
     }
 
     public int tamanho() {
@@ -34,6 +35,10 @@ public class FilaReservas {
 
     public Optional<String> proximo() {
         // Sem ninguém aguardando, não há quem atender.
-        return Optional.empty();
+        if (fila.isEmpty()) {
+            return Optional.empty();
+        }
+        // Atende e remove quem está na frente da fila.
+        return Optional.of(fila.remove(0));
     }
 }
