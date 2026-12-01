@@ -1,5 +1,7 @@
 package br.edu.biblioteca;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 
 /**
@@ -11,12 +13,15 @@ import java.util.Optional;
  */
 public class FilaReservas {
 
+    /** Usuários aguardando, do primeiro (índice 0) ao último. */
+    private final List<String> fila = new ArrayList<>();
+
     public void reservar(String usuario, TipoUsuario tipo) {
         throw new UnsupportedOperationException("não implementado");
     }
 
     public int tamanho() {
-        throw new UnsupportedOperationException("não implementado");
+        return fila.size();
     }
 
     public int posicao(String usuario) {
