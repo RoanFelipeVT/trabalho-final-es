@@ -28,6 +28,13 @@ public class FilaReservas {
     private final List<String> estudantes = new ArrayList<>();
 
     public void reservar(String usuario, TipoUsuario tipo) {
+        // R8: argumentos inválidos são rejeitados antes de qualquer regra de negócio.
+        if (usuario == null || usuario.isBlank()) {
+            throw new IllegalArgumentException("Usuário não pode ser nulo, vazio ou em branco");
+        }
+        if (tipo == null) {
+            throw new IllegalArgumentException("Tipo de usuário não pode ser nulo");
+        }
         // R4: visitantes não têm direito a reserva.
         if (tipo == TipoUsuario.VISITANTE) {
             throw new IllegalStateException("Visitantes não podem fazer reservas");
