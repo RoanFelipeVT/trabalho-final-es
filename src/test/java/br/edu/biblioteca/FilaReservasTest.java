@@ -514,4 +514,24 @@ class FilaReservasTest {
         assertEquals(0, fila.tamanho());
         assertEquals(Optional.empty(), fila.proximo());
     }
+
+    @ParameterizedTest(name = "posicao com usuário inválido [{0}] lança IllegalArgumentException")
+    @NullSource
+    @ValueSource(strings = {"", " ", "     ", "\t"})
+    @DisplayName("R8: posicao com usuário nulo, vazio ou só espaços lança IllegalArgumentException")
+    void posicaoComUsuarioInvalidoLancaExcecao(String usuarioInvalido) {
+        // Mesma validação de reservar(): inválido não vira "posição 0".
+        assertThrows(IllegalArgumentException.class,
+                () -> fila.posicao(usuarioInvalido));
+    }
+
+    @ParameterizedTest(name = "cancelar com usuário inválido [{0}] lança IllegalArgumentException")
+    @NullSource
+    @ValueSource(strings = {"", " ", "     ", "\t"})
+    @DisplayName("R8: cancelar com usuário nulo, vazio ou só espaços lança IllegalArgumentException")
+    void cancelarComUsuarioInvalidoLancaExcecao(String usuarioInvalido) {
+        // Mesma validação de reservar(): inválido não vira "false".
+        assertThrows(IllegalArgumentException.class,
+                () -> fila.cancelar(usuarioInvalido));
+    }
 }
