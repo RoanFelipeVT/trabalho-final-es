@@ -2,6 +2,7 @@ package br.edu.biblioteca;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -31,5 +32,12 @@ class FilaReservasTest {
     @DisplayName("R1: fila recém-criada tem tamanho zero")
     void filaNovaTemTamanhoZero() {
         assertEquals(0, fila.tamanho());
+    }
+
+    @Test
+    @DisplayName("R1: proximo() em fila vazia devolve Optional.empty()")
+    void proximoEmFilaVaziaDevolveOptionalVazio() {
+        // Não deve lançar exceção nem devolver null: o contrato é Optional vazio.
+        assertEquals(Optional.empty(), fila.proximo());
     }
 }
