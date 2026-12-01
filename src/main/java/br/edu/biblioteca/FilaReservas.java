@@ -19,6 +19,9 @@ public class FilaReservas {
      * qualquer professor é atendido antes de qualquer estudante, e dentro de
      * cada lista vale a ordem de chegada.
      */
+    /** Capacidade máxima (R6): professores e estudantes contam juntos. */
+    private static final int CAPACIDADE_MAXIMA = 5;
+
     private final List<String> professores = new ArrayList<>();
 
     /** Estudantes aguardando, na ordem de chegada. */
@@ -32,6 +35,10 @@ public class FilaReservas {
         // R5: o mesmo usuário não pode aparecer duas vezes, em nenhuma das listas.
         if (professores.contains(usuario) || estudantes.contains(usuario)) {
             throw new IllegalStateException("Usuário já possui reserva na fila: " + usuario);
+        }
+        // R6: fila cheia recusa qualquer tipo de usuário, inclusive professor.
+        if (tamanho() >= CAPACIDADE_MAXIMA) {
+            throw new IllegalStateException("Fila de reservas cheia (máximo de " + CAPACIDADE_MAXIMA + ")");
         }
         if (tipo == TipoUsuario.PROFESSOR) {
             professores.add(usuario);
