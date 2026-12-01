@@ -29,6 +29,10 @@ public class FilaReservas {
         if (tipo == TipoUsuario.VISITANTE) {
             throw new IllegalStateException("Visitantes não podem fazer reservas");
         }
+        // R5: o mesmo usuário não pode aparecer duas vezes, em nenhuma das listas.
+        if (professores.contains(usuario) || estudantes.contains(usuario)) {
+            throw new IllegalStateException("Usuário já possui reserva na fila: " + usuario);
+        }
         if (tipo == TipoUsuario.PROFESSOR) {
             professores.add(usuario);
         } else {
