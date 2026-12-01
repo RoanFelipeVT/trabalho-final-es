@@ -13,21 +13,27 @@ import java.util.Optional;
  */
 public class FilaReservas {
 
-    /** Usuários aguardando, do primeiro (índice 0) ao último. */
-    private final List<String> fila = new ArrayList<>();
+    /**
+     * Professores aguardando, na ordem de chegada. Fica separada da lista de
+     * estudantes para que a prioridade seja garantida pela própria estrutura:
+     * qualquer professor é atendido antes de qualquer estudante, e dentro de
+     * cada lista vale a ordem de chegada.
+     */
+    private final List<String> professores = new ArrayList<>();
+
+    /** Estudantes aguardando, na ordem de chegada. */
+    private final List<String> estudantes = new ArrayList<>();
 
     public void reservar(String usuario, TipoUsuario tipo) {
         if (tipo == TipoUsuario.PROFESSOR) {
-            // Professor tem prioridade: entra na frente da fila.
-            fila.add(0, usuario);
+            professores.add(usuario);
         } else {
-            // Estudante entra no fim da fila (ordem de chegada).
-            fila.add(usuario);
+            estudantes.add(usuario);
         }
     }
 
     public int tamanho() {
-        return fila.size();
+        return professores.size() + estudantes.size();
     }
 
     public int posicao(String usuario) {
@@ -39,11 +45,14 @@ public class FilaReservas {
     }
 
     public Optional<String> proximo() {
-        // Sem ninguém aguardando, não há quem atender.
-        if (fila.isEmpty()) {
-            return Optional.empty();
+        // Professores são atendidos primeiro (R3).
+        if (!professores.isEmpty()) {
+            return Optional.of(professores.remove(0));
         }
-        // Atende e remove quem está na frente da fila.
-        return Optional.of(fila.remove(0));
+        if (!estudantes.isEmpty()) {
+            return Optional.of(estudantes.remove(0));
+        }
+        // Sem ninguém aguardando, não há quem atender.
+        return Optional.empty();
     }
 }
