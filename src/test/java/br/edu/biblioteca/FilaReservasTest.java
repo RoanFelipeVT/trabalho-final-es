@@ -109,4 +109,47 @@ class FilaReservasTest {
         assertEquals(Optional.of("ana"), fila.proximo());
         assertEquals(Optional.of("bia"), fila.proximo());
     }
+
+    @Test
+    @DisplayName("R3: professores mantêm entre si a ordem de chegada")
+    void professoresMantemOrdemDeChegadaEntreSi() {
+        fila.reservar("prof-carla", TipoUsuario.PROFESSOR);
+        fila.reservar("prof-davi", TipoUsuario.PROFESSOR);
+        fila.reservar("prof-elisa", TipoUsuario.PROFESSOR);
+
+        assertEquals(Optional.of("prof-carla"), fila.proximo());
+        assertEquals(Optional.of("prof-davi"), fila.proximo());
+        assertEquals(Optional.of("prof-elisa"), fila.proximo());
+    }
+
+    @Test
+    @DisplayName("R3: exemplo do enunciado — aluno A, aluno B, professor C, professor D => C, D, A, B")
+    void exemploDoEnunciadoOrdemCDAB() {
+        fila.reservar("A", TipoUsuario.ALUNO);
+        fila.reservar("B", TipoUsuario.ALUNO);
+        fila.reservar("C", TipoUsuario.PROFESSOR);
+        fila.reservar("D", TipoUsuario.PROFESSOR);
+
+        assertEquals(Optional.of("C"), fila.proximo());
+        assertEquals(Optional.of("D"), fila.proximo());
+        assertEquals(Optional.of("A"), fila.proximo());
+        assertEquals(Optional.of("B"), fila.proximo());
+        // Depois do último atendimento a fila volta a ficar vazia.
+        assertEquals(Optional.empty(), fila.proximo());
+    }
+
+    @Test
+    @DisplayName("R3: estudante que chega depois de professores fica atrás deles")
+    void estudanteNovoFicaAtrasDeProfessoresEEstudantes() {
+        fila.reservar("prof-carla", TipoUsuario.PROFESSOR);
+        fila.reservar("ana", TipoUsuario.ALUNO);
+        fila.reservar("prof-davi", TipoUsuario.PROFESSOR);
+        fila.reservar("bia", TipoUsuario.ALUNO);
+
+        // Intercalar chegadas não pode misturar os grupos: professores primeiro.
+        assertEquals(Optional.of("prof-carla"), fila.proximo());
+        assertEquals(Optional.of("prof-davi"), fila.proximo());
+        assertEquals(Optional.of("ana"), fila.proximo());
+        assertEquals(Optional.of("bia"), fila.proximo());
+    }
 }
