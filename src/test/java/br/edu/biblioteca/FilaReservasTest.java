@@ -405,4 +405,77 @@ class FilaReservasTest {
         assertEquals(Optional.of("bia"), fila.proximo());
         assertEquals(Optional.of("ana"), fila.proximo());
     }
+
+    // ------------------------------------------------------------------
+    // R8 — Posição (começa em 1; 0 quando o usuário não está na fila)
+    // ------------------------------------------------------------------
+
+    @Test
+    @DisplayName("R8: posição de estudantes começa em 1 e segue a ordem de chegada")
+    void posicaoComecaEmUmESegueOrdemDeChegada() {
+        fila.reservar("ana", TipoUsuario.ALUNO);
+        fila.reservar("bia", TipoUsuario.ALUNO);
+        fila.reservar("caio", TipoUsuario.ALUNO);
+
+        assertEquals(1, fila.posicao("ana"));
+        assertEquals(2, fila.posicao("bia"));
+        assertEquals(3, fila.posicao("caio"));
+    }
+
+    @Test
+    @DisplayName("R8: usuário que não está na fila tem posição 0")
+    void usuarioForaDaFilaTemPosicaoZero() {
+        fila.reservar("ana", TipoUsuario.ALUNO);
+
+        assertEquals(0, fila.posicao("zeca"));
+    }
+
+    @Test
+    @DisplayName("R8: posição considera a prioridade — professor novo passa a ser o 1º e empurra estudantes")
+    void posicaoConsideraPrioridadeDeProfessores() {
+        fila.reservar("ana", TipoUsuario.ALUNO);
+        fila.reservar("bia", TipoUsuario.ALUNO);
+        fila.reservar("prof-carla", TipoUsuario.PROFESSOR);
+        fila.reservar("prof-davi", TipoUsuario.PROFESSOR);
+
+        // Ordem de atendimento: prof-carla, prof-davi, ana, bia.
+        assertEquals(1, fila.posicao("prof-carla"));
+        assertEquals(2, fila.posicao("prof-davi"));
+        assertEquals(3, fila.posicao("ana"));
+        assertEquals(4, fila.posicao("bia"));
+    }
+
+    @Test
+    @DisplayName("R8: posição diminui para quem estava atrás de um usuário cancelado")
+    void posicaoAposCancelamento() {
+        fila.reservar("ana", TipoUsuario.ALUNO);
+        fila.reservar("bia", TipoUsuario.ALUNO);
+        fila.reservar("caio", TipoUsuario.ALUNO);
+
+        fila.cancelar("ana");
+
+        assertEquals(0, fila.posicao("ana")); // quem cancelou já não está na fila
+        assertEquals(1, fila.posicao("bia"));
+        assertEquals(2, fila.posicao("caio"));
+    }
+
+    @Test
+    @DisplayName("R8: posição diminui depois de atendimento por proximo()")
+    void posicaoAposAtendimentoPorProximo() {
+        fila.reservar("ana", TipoUsuario.ALUNO);
+        fila.reservar("bia", TipoUsuario.ALUNO);
+
+        fila.proximo(); // atende ana
+
+        assertEquals(0, fila.posicao("ana")); // já foi atendida
+        assertEquals(1, fila.posicao("bia"));
+    }
+
+    @Test
+    @DisplayName("R8: posição do último com a fila cheia é 5")
+    void posicaoDoUltimoComFilaCheia() {
+        encherFilaComCincoEstudantes();
+
+        assertEquals(5, fila.posicao("u5"));
+    }
 }
