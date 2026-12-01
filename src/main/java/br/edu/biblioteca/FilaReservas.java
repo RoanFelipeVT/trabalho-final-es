@@ -7,11 +7,18 @@ import java.util.Optional;
 /**
  * Fila de reservas da biblioteca (Fase 3).
  *
- * Esqueleto apenas com a API pública exigida pelo enunciado. Nenhuma regra de
- * negócio existe ainda: cada método será implementado ciclo a ciclo (TDD),
- * somente depois de haver um teste vermelho que o exija.
+ * Regras principais:
+ * - professores têm prioridade sobre estudantes (tipo ALUNO);
+ * - dentro de cada grupo vale a ordem de chegada;
+ * - visitantes não podem reservar;
+ * - não há usuário repetido e a fila comporta no máximo cinco reservas.
+ *
+ * O usuário é identificado apenas pelo nome informado.
  */
 public class FilaReservas {
+
+    /** Capacidade máxima (R6): professores e estudantes contam juntos. */
+    private static final int CAPACIDADE_MAXIMA = 5;
 
     /**
      * Professores aguardando, na ordem de chegada. Fica separada da lista de
@@ -19,9 +26,6 @@ public class FilaReservas {
      * qualquer professor é atendido antes de qualquer estudante, e dentro de
      * cada lista vale a ordem de chegada.
      */
-    /** Capacidade máxima (R6): professores e estudantes contam juntos. */
-    private static final int CAPACIDADE_MAXIMA = 5;
-
     private final List<String> professores = new ArrayList<>();
 
     /** Estudantes aguardando, na ordem de chegada. */
