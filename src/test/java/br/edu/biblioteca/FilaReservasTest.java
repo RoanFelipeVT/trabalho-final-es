@@ -1,5 +1,6 @@
 package br.edu.biblioteca;
 
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.util.Optional;
@@ -151,5 +152,30 @@ class FilaReservasTest {
         assertEquals(Optional.of("prof-davi"), fila.proximo());
         assertEquals(Optional.of("ana"), fila.proximo());
         assertEquals(Optional.of("bia"), fila.proximo());
+    }
+
+    // ------------------------------------------------------------------
+    // R4 — Visitantes não podem reservar
+    // ------------------------------------------------------------------
+
+    @Test
+    @DisplayName("R4: visitante tentando reservar lança IllegalStateException")
+    void visitanteNaoPodeReservar() {
+        assertThrows(IllegalStateException.class,
+                () -> fila.reservar("visitante-1", TipoUsuario.VISITANTE));
+    }
+
+    @Test
+    @DisplayName("R4: reserva de visitante recusada não entra na fila")
+    void reservaDeVisitanteRecusadaNaoAlteraAFila() {
+        fila.reservar("ana", TipoUsuario.ALUNO);
+
+        assertThrows(IllegalStateException.class,
+                () -> fila.reservar("visitante-1", TipoUsuario.VISITANTE));
+
+        // A fila deve continuar exatamente como estava antes da tentativa.
+        assertEquals(1, fila.tamanho());
+        assertEquals(Optional.of("ana"), fila.proximo());
+        assertEquals(Optional.empty(), fila.proximo());
     }
 }
