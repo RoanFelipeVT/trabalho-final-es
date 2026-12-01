@@ -52,7 +52,18 @@ public class FilaReservas {
     }
 
     public int posicao(String usuario) {
-        throw new UnsupportedOperationException("não implementado");
+        // Professores ocupam as primeiras posições, na ordem de chegada.
+        int indice = professores.indexOf(usuario);
+        if (indice >= 0) {
+            return indice + 1;
+        }
+        // Estudantes vêm depois de todos os professores que aguardam.
+        indice = estudantes.indexOf(usuario);
+        if (indice >= 0) {
+            return professores.size() + indice + 1;
+        }
+        // Fora da fila: posição 0 (as posições válidas começam em 1).
+        return 0;
     }
 
     public boolean cancelar(String usuario) {
