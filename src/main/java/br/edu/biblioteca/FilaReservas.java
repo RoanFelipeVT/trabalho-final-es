@@ -59,6 +59,9 @@ public class FilaReservas {
     }
 
     public int posicao(String usuario) {
+        if (usuario == null || usuario.isBlank()) {
+            throw new IllegalArgumentException("Usuário não pode ser nulo, vazio ou em branco");
+        }
         // Professores ocupam as primeiras posições, na ordem de chegada.
         int indice = professores.indexOf(usuario);
         if (indice >= 0) {
@@ -74,6 +77,9 @@ public class FilaReservas {
     }
 
     public boolean cancelar(String usuario) {
+        if (usuario == null || usuario.isBlank()) {
+            throw new IllegalArgumentException("Usuário não pode ser nulo, vazio ou em branco");
+        }
         // R7: remove da lista em que estiver; true só se realmente havia reserva.
         // O restante da fila mantém a ordem, pois a remoção não reordena ninguém.
         return professores.remove(usuario) || estudantes.remove(usuario);
