@@ -225,4 +225,76 @@ class FilaReservasTest {
         assertEquals(Optional.of("bia"), fila.proximo());
         assertEquals(Optional.empty(), fila.proximo());
     }
+
+    // ------------------------------------------------------------------
+    // R6 — Capacidade máxima: cinco reservas
+    // ------------------------------------------------------------------
+
+    /** Enche a fila com exatamente cinco estudantes (u1..u5). */
+    private void encherFilaComCincoEstudantes() {
+        for (int i = 1; i <= 5; i++) {
+            fila.reservar("u" + i, TipoUsuario.ALUNO);
+        }
+    }
+
+    @Test
+    @DisplayName("R6: sexta reserva de estudante lança IllegalStateException (fila com exatamente cinco)")
+    void sextaReservaDeEstudanteLancaExcecao() {
+        encherFilaComCincoEstudantes();
+
+        // Fronteira: com cinco a fila ainda está dentro do limite...
+        assertEquals(5, fila.tamanho());
+        // ...e a sexta é recusada.
+        assertThrows(IllegalStateException.class,
+                () -> fila.reservar("u6", TipoUsuario.ALUNO));
+    }
+
+    @Test
+    @DisplayName("R6: o limite vale também para professor (fila cheia recusa qualquer tipo)")
+    void sextaReservaDeProfessorTambemLancaExcecao() {
+        encherFilaComCincoEstudantes();
+
+        // Professor tem prioridade na ordem, mas não fura o limite de capacidade.
+        assertThrows(IllegalStateException.class,
+                () -> fila.reservar("prof-carla", TipoUsuario.PROFESSOR));
+    }
+
+    @Test
+    @DisplayName("R6: o limite conta professores e estudantes juntos")
+    void limiteContaProfessoresEEstudantesJuntos() {
+        fila.reservar("prof-1", TipoUsuario.PROFESSOR);
+        fila.reservar("prof-2", TipoUsuario.PROFESSOR);
+        fila.reservar("prof-3", TipoUsuario.PROFESSOR);
+        fila.reservar("ana", TipoUsuario.ALUNO);
+        fila.reservar("bia", TipoUsuario.ALUNO);
+
+        assertThrows(IllegalStateException.class,
+                () -> fila.reservar("caio", TipoUsuario.ALUNO));
+    }
+
+    @Test
+    @DisplayName("R6: sexta reserva recusada não altera a fila")
+    void sextaReservaRecusadaNaoAlteraAFila() {
+        encherFilaComCincoEstudantes();
+
+        assertThrows(IllegalStateException.class,
+                () -> fila.reservar("prof-carla", TipoUsuario.PROFESSOR));
+
+        // Continuam as cinco reservas originais, na ordem original.
+        assertEquals(5, fila.tamanho());
+        assertEquals(Optional.of("u1"), fila.proximo());
+    }
+
+    @Test
+    @DisplayName("R6: atender alguém libera uma vaga, mas o limite continua valendo")
+    void atenderLiberaVagaMasLimiteContinuaValendo() {
+        encherFilaComCincoEstudantes();
+        fila.proximo(); // libera uma vaga: sobram quatro
+
+        fila.reservar("u6", TipoUsuario.ALUNO); // volta a ter cinco
+        assertEquals(5, fila.tamanho());
+
+        assertThrows(IllegalStateException.class,
+                () -> fila.reservar("u7", TipoUsuario.ALUNO));
+    }
 }
