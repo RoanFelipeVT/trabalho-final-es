@@ -25,6 +25,10 @@ public class FilaReservas {
     private final List<String> estudantes = new ArrayList<>();
 
     public void reservar(String usuario, TipoUsuario tipo) {
+        // R4: visitantes não têm direito a reserva.
+        if (tipo == TipoUsuario.VISITANTE) {
+            throw new IllegalStateException("Visitantes não podem fazer reservas");
+        }
         if (tipo == TipoUsuario.PROFESSOR) {
             professores.add(usuario);
         } else {
