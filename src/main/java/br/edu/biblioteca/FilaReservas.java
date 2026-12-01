@@ -17,8 +17,13 @@ public class FilaReservas {
     private final List<String> fila = new ArrayList<>();
 
     public void reservar(String usuario, TipoUsuario tipo) {
-        // Por enquanto todos entram no fim da fila (ordem de chegada).
-        fila.add(usuario);
+        if (tipo == TipoUsuario.PROFESSOR) {
+            // Professor tem prioridade: entra na frente da fila.
+            fila.add(0, usuario);
+        } else {
+            // Estudante entra no fim da fila (ordem de chegada).
+            fila.add(usuario);
+        }
     }
 
     public int tamanho() {
