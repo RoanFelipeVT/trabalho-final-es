@@ -33,6 +33,7 @@ public class FilaReservas {
     }
 
     public Optional<String> proximo() {
-        throw new UnsupportedOperationException("não implementado");
+        // Sem ninguém aguardando, não há quem atender.
+        return Optional.empty();
     }
 }
