@@ -56,7 +56,9 @@ public class FilaReservas {
     }
 
     public boolean cancelar(String usuario) {
-        throw new UnsupportedOperationException("não implementado");
+        // R7: remove da lista em que estiver; true só se realmente havia reserva.
+        // O restante da fila mantém a ordem, pois a remoção não reordena ninguém.
+        return professores.remove(usuario) || estudantes.remove(usuario);
     }
 
     public Optional<String> proximo() {
