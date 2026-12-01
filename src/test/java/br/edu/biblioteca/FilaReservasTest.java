@@ -40,4 +40,55 @@ class FilaReservasTest {
         // Não deve lançar exceção nem devolver null: o contrato é Optional vazio.
         assertEquals(Optional.empty(), fila.proximo());
     }
+
+    // ------------------------------------------------------------------
+    // R2 — Ordem de atendimento (primeiro a reservar, primeiro a ser atendido)
+    // ------------------------------------------------------------------
+
+    @Test
+    @DisplayName("R2: cada reserva aceita aumenta o tamanho da fila em um")
+    void reservaAceitaAumentaTamanho() {
+        fila.reservar("ana", TipoUsuario.ALUNO);
+        assertEquals(1, fila.tamanho());
+
+        fila.reservar("bia", TipoUsuario.ALUNO);
+        assertEquals(2, fila.tamanho());
+    }
+
+    @Test
+    @DisplayName("R2: proximo() remove e devolve o primeiro estudante da fila")
+    void proximoRemoveEDevolvePrimeiroEstudante() {
+        fila.reservar("ana", TipoUsuario.ALUNO);
+        fila.reservar("bia", TipoUsuario.ALUNO);
+
+        assertEquals(Optional.of("ana"), fila.proximo());
+        // "remove": depois do atendimento, só resta a segunda reserva.
+        assertEquals(1, fila.tamanho());
+    }
+
+    @Test
+    @DisplayName("R2: estudantes são atendidos na ordem em que reservaram")
+    void estudantesSaoAtendidosNaOrdemDeChegada() {
+        fila.reservar("ana", TipoUsuario.ALUNO);
+        fila.reservar("bia", TipoUsuario.ALUNO);
+        fila.reservar("caio", TipoUsuario.ALUNO);
+
+        assertEquals(Optional.of("ana"), fila.proximo());
+        assertEquals(Optional.of("bia"), fila.proximo());
+        assertEquals(Optional.of("caio"), fila.proximo());
+    }
+
+    @Test
+    @DisplayName("R2: chamar proximo() repetidamente esvazia a fila e depois devolve vazio")
+    void proximoRepetidoAteEsvaziarAFila() {
+        fila.reservar("ana", TipoUsuario.ALUNO);
+        fila.reservar("bia", TipoUsuario.ALUNO);
+
+        fila.proximo();
+        fila.proximo();
+
+        assertEquals(0, fila.tamanho());
+        // Uma chamada a mais, com a fila já vazia, não pode falhar.
+        assertEquals(Optional.empty(), fila.proximo());
+    }
 }
