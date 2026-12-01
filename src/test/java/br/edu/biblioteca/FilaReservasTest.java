@@ -6,6 +6,9 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.util.Optional;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.NullSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -477,5 +480,38 @@ class FilaReservasTest {
         encherFilaComCincoEstudantes();
 
         assertEquals(5, fila.posicao("u5"));
+    }
+
+    // ------------------------------------------------------------------
+    // R8 — Validação de argumentos (IllegalArgumentException)
+    // ------------------------------------------------------------------
+
+    @ParameterizedTest(name = "reservar com usuário inválido [{0}] lança IllegalArgumentException")
+    @NullSource
+    @ValueSource(strings = {"", " ", "     ", "\t", "\n"})
+    @DisplayName("R8: reservar com usuário nulo, vazio ou só espaços lança IllegalArgumentException")
+    void reservarComUsuarioInvalidoLancaExcecao(String usuarioInvalido) {
+        assertThrows(IllegalArgumentException.class,
+                () -> fila.reservar(usuarioInvalido, TipoUsuario.ALUNO));
+    }
+
+    @Test
+    @DisplayName("R8: reservar com tipo nulo lança IllegalArgumentException")
+    void reservarComTipoNuloLancaExcecao() {
+        assertThrows(IllegalArgumentException.class,
+                () -> fila.reservar("ana", null));
+    }
+
+    @Test
+    @DisplayName("R8: reserva recusada por argumento inválido não altera a fila")
+    void reservaComArgumentoInvalidoNaoAlteraAFila() {
+        assertThrows(IllegalArgumentException.class,
+                () -> fila.reservar("   ", TipoUsuario.ALUNO));
+        assertThrows(IllegalArgumentException.class,
+                () -> fila.reservar("ana", null));
+
+        // Nada pode ter sido enfileirado nas tentativas inválidas.
+        assertEquals(0, fila.tamanho());
+        assertEquals(Optional.empty(), fila.proximo());
     }
 }
