@@ -178,4 +178,51 @@ class FilaReservasTest {
         assertEquals(Optional.of("ana"), fila.proximo());
         assertEquals(Optional.empty(), fila.proximo());
     }
+
+    // ------------------------------------------------------------------
+    // R5 — Usuário duplicado
+    // ------------------------------------------------------------------
+
+    @Test
+    @DisplayName("R5: mesmo estudante reservando duas vezes lança IllegalStateException")
+    void estudanteDuplicadoLancaExcecao() {
+        fila.reservar("ana", TipoUsuario.ALUNO);
+
+        assertThrows(IllegalStateException.class,
+                () -> fila.reservar("ana", TipoUsuario.ALUNO));
+    }
+
+    @Test
+    @DisplayName("R5: mesmo professor reservando duas vezes lança IllegalStateException")
+    void professorDuplicadoLancaExcecao() {
+        fila.reservar("prof-carla", TipoUsuario.PROFESSOR);
+
+        assertThrows(IllegalStateException.class,
+                () -> fila.reservar("prof-carla", TipoUsuario.PROFESSOR));
+    }
+
+    @Test
+    @DisplayName("R5: duplicidade vale entre tipos — o mesmo nome não entra como aluno e como professor")
+    void duplicidadeValeEntreTiposDeUsuario() {
+        fila.reservar("ana", TipoUsuario.ALUNO);
+
+        // O usuário é identificado pelo nome, não pelo tipo informado.
+        assertThrows(IllegalStateException.class,
+                () -> fila.reservar("ana", TipoUsuario.PROFESSOR));
+    }
+
+    @Test
+    @DisplayName("R5: reserva duplicada recusada não altera a fila")
+    void reservaDuplicadaRecusadaNaoAlteraAFila() {
+        fila.reservar("ana", TipoUsuario.ALUNO);
+        fila.reservar("bia", TipoUsuario.ALUNO);
+
+        assertThrows(IllegalStateException.class,
+                () -> fila.reservar("ana", TipoUsuario.ALUNO));
+
+        assertEquals(2, fila.tamanho());
+        assertEquals(Optional.of("ana"), fila.proximo());
+        assertEquals(Optional.of("bia"), fila.proximo());
+        assertEquals(Optional.empty(), fila.proximo());
+    }
 }
