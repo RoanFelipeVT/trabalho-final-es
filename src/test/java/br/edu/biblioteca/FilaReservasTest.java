@@ -1,5 +1,7 @@
 package br.edu.biblioteca;
 
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
@@ -296,5 +298,111 @@ class FilaReservasTest {
 
         assertThrows(IllegalStateException.class,
                 () -> fila.reservar("u7", TipoUsuario.ALUNO));
+    }
+
+    // ------------------------------------------------------------------
+    // R7 — Cancelamento
+    // ------------------------------------------------------------------
+
+    @Test
+    @DisplayName("R7: cancelar o primeiro da fila devolve true e mantém a ordem dos demais")
+    void cancelarPrimeiroDaFila() {
+        fila.reservar("ana", TipoUsuario.ALUNO);
+        fila.reservar("bia", TipoUsuario.ALUNO);
+        fila.reservar("caio", TipoUsuario.ALUNO);
+
+        assertTrue(fila.cancelar("ana"));
+
+        assertEquals(2, fila.tamanho());
+        assertEquals(Optional.of("bia"), fila.proximo());
+        assertEquals(Optional.of("caio"), fila.proximo());
+    }
+
+    @Test
+    @DisplayName("R7: cancelar alguém do meio da fila devolve true e mantém a ordem dos demais")
+    void cancelarUsuarioDoMeioDaFila() {
+        fila.reservar("ana", TipoUsuario.ALUNO);
+        fila.reservar("bia", TipoUsuario.ALUNO);
+        fila.reservar("caio", TipoUsuario.ALUNO);
+
+        assertTrue(fila.cancelar("bia"));
+
+        assertEquals(2, fila.tamanho());
+        assertEquals(Optional.of("ana"), fila.proximo());
+        assertEquals(Optional.of("caio"), fila.proximo());
+    }
+
+    @Test
+    @DisplayName("R7: cancelar o último da fila devolve true e mantém a ordem dos demais")
+    void cancelarUltimoDaFila() {
+        fila.reservar("ana", TipoUsuario.ALUNO);
+        fila.reservar("bia", TipoUsuario.ALUNO);
+        fila.reservar("caio", TipoUsuario.ALUNO);
+
+        assertTrue(fila.cancelar("caio"));
+
+        assertEquals(2, fila.tamanho());
+        assertEquals(Optional.of("ana"), fila.proximo());
+        assertEquals(Optional.of("bia"), fila.proximo());
+    }
+
+    @Test
+    @DisplayName("R7: cancelar uma reserva de professor funciona e preserva a prioridade dos outros")
+    void cancelarProfessorPreservaPrioridadeDosDemais() {
+        fila.reservar("ana", TipoUsuario.ALUNO);
+        fila.reservar("prof-carla", TipoUsuario.PROFESSOR);
+        fila.reservar("prof-davi", TipoUsuario.PROFESSOR);
+
+        assertTrue(fila.cancelar("prof-carla"));
+
+        // prof-davi continua na frente da estudante ana.
+        assertEquals(Optional.of("prof-davi"), fila.proximo());
+        assertEquals(Optional.of("ana"), fila.proximo());
+    }
+
+    @Test
+    @DisplayName("R7: cancelar usuário que não está na fila devolve false e não altera a fila")
+    void cancelarUsuarioInexistenteDevolveFalse() {
+        fila.reservar("ana", TipoUsuario.ALUNO);
+
+        assertFalse(fila.cancelar("zeca"));
+
+        assertEquals(1, fila.tamanho());
+        assertEquals(Optional.of("ana"), fila.proximo());
+    }
+
+    @Test
+    @DisplayName("R7: cancelar a mesma reserva duas vezes devolve true e depois false")
+    void cancelarDuasVezesAMesmaReserva() {
+        fila.reservar("ana", TipoUsuario.ALUNO);
+
+        assertTrue(fila.cancelar("ana"));
+        // A reserva já não existe mais.
+        assertFalse(fila.cancelar("ana"));
+    }
+
+    @Test
+    @DisplayName("R7: cancelar libera vaga em fila cheia e permite nova reserva")
+    void cancelarLiberaVagaEmFilaCheia() {
+        encherFilaComCincoEstudantes();
+
+        assertTrue(fila.cancelar("u3"));
+
+        fila.reservar("u6", TipoUsuario.ALUNO);
+        assertEquals(5, fila.tamanho());
+    }
+
+    @Test
+    @DisplayName("R7: quem cancelou pode reservar novamente (volta ao fim da fila)")
+    void usuarioQueCancelouPodeReservarDeNovo() {
+        fila.reservar("ana", TipoUsuario.ALUNO);
+        fila.reservar("bia", TipoUsuario.ALUNO);
+
+        fila.cancelar("ana");
+        fila.reservar("ana", TipoUsuario.ALUNO); // não é duplicata: a anterior foi cancelada
+
+        // ana perdeu o lugar original e entrou no fim.
+        assertEquals(Optional.of("bia"), fila.proximo());
+        assertEquals(Optional.of("ana"), fila.proximo());
     }
 }
