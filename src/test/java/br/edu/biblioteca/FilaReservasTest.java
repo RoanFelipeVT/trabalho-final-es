@@ -91,4 +91,22 @@ class FilaReservasTest {
         // Uma chamada a mais, com a fila já vazia, não pode falhar.
         assertEquals(Optional.empty(), fila.proximo());
     }
+
+    // ------------------------------------------------------------------
+    // R3 — Prioridade dos professores
+    // ------------------------------------------------------------------
+
+    @Test
+    @DisplayName("R3: professor recém-chegado fica na frente de estudantes que já aguardam")
+    void professorPassaNaFrenteDeEstudantesQueAguardam() {
+        fila.reservar("ana", TipoUsuario.ALUNO);
+        fila.reservar("bia", TipoUsuario.ALUNO);
+        fila.reservar("prof-carla", TipoUsuario.PROFESSOR);
+
+        // O professor chegou por último, mas é atendido primeiro...
+        assertEquals(Optional.of("prof-carla"), fila.proximo());
+        // ...e os estudantes seguem na ordem original.
+        assertEquals(Optional.of("ana"), fila.proximo());
+        assertEquals(Optional.of("bia"), fila.proximo());
+    }
 }
