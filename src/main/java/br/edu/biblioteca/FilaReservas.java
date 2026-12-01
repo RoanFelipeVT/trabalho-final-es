@@ -29,9 +29,7 @@ public class FilaReservas {
 
     public void reservar(String usuario, TipoUsuario tipo) {
         // R8: argumentos inválidos são rejeitados antes de qualquer regra de negócio.
-        if (usuario == null || usuario.isBlank()) {
-            throw new IllegalArgumentException("Usuário não pode ser nulo, vazio ou em branco");
-        }
+        validarUsuario(usuario);
         if (tipo == null) {
             throw new IllegalArgumentException("Tipo de usuário não pode ser nulo");
         }
@@ -40,7 +38,7 @@ public class FilaReservas {
             throw new IllegalStateException("Visitantes não podem fazer reservas");
         }
         // R5: o mesmo usuário não pode aparecer duas vezes, em nenhuma das listas.
-        if (professores.contains(usuario) || estudantes.contains(usuario)) {
+        if (estaNaFila(usuario)) {
             throw new IllegalStateException("Usuário já possui reserva na fila: " + usuario);
         }
         // R6: fila cheia recusa qualquer tipo de usuário, inclusive professor.
@@ -59,9 +57,7 @@ public class FilaReservas {
     }
 
     public int posicao(String usuario) {
-        if (usuario == null || usuario.isBlank()) {
-            throw new IllegalArgumentException("Usuário não pode ser nulo, vazio ou em branco");
-        }
+        validarUsuario(usuario);
         // Professores ocupam as primeiras posições, na ordem de chegada.
         int indice = professores.indexOf(usuario);
         if (indice >= 0) {
@@ -77,9 +73,7 @@ public class FilaReservas {
     }
 
     public boolean cancelar(String usuario) {
-        if (usuario == null || usuario.isBlank()) {
-            throw new IllegalArgumentException("Usuário não pode ser nulo, vazio ou em branco");
-        }
+        validarUsuario(usuario);
         // R7: remove da lista em que estiver; true só se realmente havia reserva.
         // O restante da fila mantém a ordem, pois a remoção não reordena ninguém.
         return professores.remove(usuario) || estudantes.remove(usuario);
@@ -95,5 +89,20 @@ public class FilaReservas {
         }
         // Sem ninguém aguardando, não há quem atender.
         return Optional.empty();
+    }
+
+    /**
+     * Validação única do identificador do usuário (R8), usada por todos os
+     * métodos que o recebem, para que o comportamento seja consistente.
+     */
+    private void validarUsuario(String usuario) {
+        if (usuario == null || usuario.isBlank()) {
+            throw new IllegalArgumentException("Usuário não pode ser nulo, vazio ou em branco");
+        }
+    }
+
+    /** Indica se o usuário já aguarda, seja como professor ou como estudante. */
+    private boolean estaNaFila(String usuario) {
+        return professores.contains(usuario) || estudantes.contains(usuario);
     }
 }
